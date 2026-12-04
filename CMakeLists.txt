@@ -32,7 +32,7 @@ if(NOT HOLOVIBES_DEPENDENCIES_ONLY)
 endif()
 
 project(Holovibes
-	VERSION 14.16.3
+	VERSION 14.16.4
 	DESCRIPTION "Holovibes"
 	LANGUAGES ${holovibes_languages}
 )
