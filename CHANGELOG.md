@@ -1,5 +1,14 @@
 ## Changelog
 
+### 14.16.4
+
+- Keep the focus slider synchronized with the numeric focus value in the main window and Light UI when settings refresh.
+- Allocate record buffers once when saving Advanced Settings restarts a camera or file input.
+- Fix a shutdown hang when an auxiliary view is open and the input stops delivering frames.
+- Reduce GPU monitoring overhead by reusing the NVIDIA monitoring session across polls.
+- Fix a per-frame memory leak in automatic RGB composite weighting.
+- Add `sm_120` support to existing CMake build caches that still use the previous default CUDA architecture list.
+
 ### 14.16.3
 
 - Add Local PCA to the Time Transform menu and `ProcessHoloFiles.ps1`, with configurable spatial tile sizes, strides, and an effective-rank factor.
