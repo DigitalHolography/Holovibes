@@ -1,6 +1,7 @@
 #include "ui_advancedsettingswindow.h"
 #include "AdvancedSettingsWindow.hh"
 #include "API.hh"
+#include "GUI.hh"
 #include "record_trigger_tcp_server.hh"
 #include "user_interface_descriptor.hh"
 #include <spdlog/spdlog.h>
@@ -32,13 +33,18 @@ void AdvancedSettingsWindow::closeEvent(QCloseEvent* event) { emit closed(); }
 void AdvancedSettingsWindow::set_ui_values()
 {
     auto& api = API;
+    const bool restart = !api.compute.get_is_computation_stopped();
+    if (restart)
+        gui::stop();
 
-    api.record.set_record_queue_location(ui.RecordQueueLocationCheckBox->isChecked() ? Device::GPU : Device::CPU);
-    api.record.set_record_buffer_count(static_cast<uint>(ui.RecordBufferCountSpinBox->value()));
+    // Let pipeline startup allocate the buffers after all the new settings are in place.
+    api.record.set_record_queue_location(ui.RecordQueueLocationCheckBox->isChecked() ? Device::GPU : Device::CPU,
+                                         !restart);
+    api.record.set_record_buffer_count(static_cast<uint>(ui.RecordBufferCountSpinBox->value()), !restart);
 
     api.input.set_file_buffer_size(static_cast<int>(ui.FileBSSpinBox->value()));
     api.input.set_input_buffer_size(static_cast<int>(ui.InputBSSpinBox->value()));
-    api.record.set_record_buffer_size(static_cast<int>(ui.RecordBSSpinBox->value()));
+    api.record.set_record_buffer_size(static_cast<uint>(ui.RecordBSSpinBox->value()), !restart);
     api.compute.set_output_buffer_size(static_cast<int>(ui.OutputBSSpinBox->value()));
     api.transform.set_time_transformation_cuts_output_buffer_size(static_cast<int>(ui.Cuts3DBSSpinBox->value()));
 
@@ -64,7 +70,7 @@ void AdvancedSettingsWindow::set_ui_values()
 
     api.window_pp.set_raw_bitshift(ui.rawBitShiftSpinBox->value());
 
-    if (callback_)
+    if (restart && callback_)
         callback_();
 
     this->close();

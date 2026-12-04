@@ -304,11 +304,12 @@ class RecordApi : public IApi
     /*!
      * \brief Sets the record queue location, between gpu and cpu
      *
-     * \param[in] gpu whether the record queue is on the gpu or the cpu
+     * \param[in] device whether the record queue is on the gpu or the cpu
+     * \param[in] rebuild whether to rebuild now or defer until the pipeline restarts
      * \return ApiCode the status of the operation. NO_CHANGE if the location is already set to the new value, OK
      * otherwise.
      */
-    ApiCode set_record_queue_location(Device device) const;
+    ApiCode set_record_queue_location(Device device, bool rebuild = true) const;
 
     /*! \brief Gets the capacity (number of frames) of the record queue.
      *
@@ -319,9 +320,10 @@ class RecordApi : public IApi
     /*! \brief Sets the capacity (number of frames) of the record queue and rebuild it.
      *
      * \param[in] value the size of the record queue
+     * \param[in] rebuild whether to rebuild now or defer until the pipeline restarts
      * \return ApiCode the status of the operation. NO_CHANGE if the size is already set to the new value, OK otherwise.
      */
-    ApiCode set_record_buffer_size(uint value) const;
+    ApiCode set_record_buffer_size(uint value, bool rebuild = true) const;
 
     /*! \brief Gets the number of record buffers available for capture and file saving. */
     inline uint get_record_buffer_count() const { return GET_SETTING(RecordBufferCount); }
@@ -329,10 +331,11 @@ class RecordApi : public IApi
     /*! \brief Sets the number of record buffers and rebuilds them. Defaults to three.
      *
      * \param[in] value the number of buffers, at least one
+     * \param[in] rebuild whether to rebuild now or defer until the pipeline restarts
      * \return ApiCode INVALID_VALUE if the count is outside [1, INT_MAX], NO_CHANGE if unchanged,
      * OK otherwise.
      */
-    ApiCode set_record_buffer_count(uint value) const;
+    ApiCode set_record_buffer_count(uint value, bool rebuild = true) const;
 
 #pragma endregion
 };

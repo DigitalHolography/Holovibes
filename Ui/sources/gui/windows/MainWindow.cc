@@ -711,9 +711,6 @@ void MainWindow::open_advanced_settings()
     gui::open_advanced_settings(this,
                                 [=]()
                                 {
-                                    if (api_.compute.get_is_computation_stopped())
-                                        return;
-
                                     ImportType it = api_.input.get_import_type();
 
                                     if (it == ImportType::File)

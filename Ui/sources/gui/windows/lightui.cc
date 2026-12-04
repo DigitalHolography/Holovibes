@@ -46,9 +46,10 @@ void LightUI::z_value_changed(int z_distance)
 {
     API.transform.set_z_distance(static_cast<float>(z_distance) / 1000.0f);
 
-    // The slider and the box must have the same value
-    ui_->ZSpinBox->setValue(static_cast<int>(std::round(z_distance)));
-    ui_->ZSlider->setValue(static_cast<int>(std::round(z_distance)));
+    const QSignalBlocker spin_signals(ui_->ZSpinBox);
+    const QSignalBlocker slider_signals(ui_->ZSlider);
+    ui_->ZSpinBox->setValue(z_distance);
+    ui_->ZSlider->setValue(z_distance);
 }
 
 void LightUI::browse_record_output_file_ui()
@@ -103,10 +104,12 @@ void LightUI::notify()
 {
     // Z distance
     auto& api = API;
-    float z_distance = api.transform.get_z_distance();
+    const int z_distance = static_cast<int>(std::round(api.transform.get_z_distance() * 1000));
 
-    ui_->ZSpinBox->setValue(static_cast<int>(std::round(z_distance * 1000)));
-    ui_->ZSlider->setValue(static_cast<int>(std::round(z_distance * 1000)));
+    const QSignalBlocker spin_signals(ui_->ZSpinBox);
+    const QSignalBlocker slider_signals(ui_->ZSlider);
+    ui_->ZSpinBox->setValue(z_distance);
+    ui_->ZSlider->setValue(z_distance);
 
     // Filename
     std::filesystem::path file_path{api.record.get_record_file_path()};

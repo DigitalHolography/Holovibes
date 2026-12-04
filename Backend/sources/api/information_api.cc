@@ -27,41 +27,32 @@ namespace holovibes::api
     else                                                                                                               \
         target.reset();
 
-int get_gpu_load(nvmlUtilization_t* gpuLoad)
-{
-    nvmlDevice_t device;
-
-    // Initialize NVML
-    if (nvmlInit() != NVML_SUCCESS)
-        return -1;
-
-    // Get the device handle (assuming only one GPU is present)
-    if (nvmlDeviceGetHandleByIndex(0, &device) != NVML_SUCCESS)
-    {
-        nvmlShutdown();
-        return -1;
-    }
-
-    // Query GPU load
-    if (nvmlDeviceGetUtilizationRates(device, gpuLoad) != NVML_SUCCESS)
-    {
-        nvmlShutdown();
-        return -1;
-    }
-
-    // Shutdown NVML
-    return nvmlShutdown();
-}
-
 std::optional<GpuInfo> get_gpu_info()
 {
-    nvmlUtilization_t gpu_load;
+    // Keep NVML initialized across the frequent telemetry polls.
+    struct NvmlSession
+    {
+        const nvmlReturn_t status = nvmlInit();
 
-    if (get_gpu_load(&gpu_load) != NVML_SUCCESS)
+        ~NvmlSession()
+        {
+            if (status == NVML_SUCCESS)
+                nvmlShutdown();
+        }
+    };
+    static const NvmlSession nvml;
+    if (nvml.status != NVML_SUCCESS)
+        return std::nullopt;
+
+    nvmlDevice_t device;
+    nvmlUtilization_t gpu_load;
+    if (nvmlDeviceGetHandleByIndex(0, &device) != NVML_SUCCESS ||
+        nvmlDeviceGetUtilizationRates(device, &gpu_load) != NVML_SUCCESS)
         return std::nullopt;
 
     size_t free, total;
-    cudaMemGetInfo(&free, &total);
+    if (cudaMemGetInfo(&free, &total) != cudaSuccess)
+        return std::nullopt;
 
     GpuInfo info = {gpu_load.gpu, gpu_load.memory, free, total};
     return info;

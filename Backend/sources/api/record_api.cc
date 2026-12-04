@@ -172,7 +172,7 @@ bool RecordApi::is_recording() const { return Holovibes::instance().is_recording
 
 #pragma region Buffer
 
-ApiCode RecordApi::set_record_queue_location(Device device) const
+ApiCode RecordApi::set_record_queue_location(Device device, bool rebuild) const
 {
     if (get_record_queue_location() == device)
         return ApiCode::NO_CHANGE;
@@ -182,13 +182,13 @@ ApiCode RecordApi::set_record_queue_location(Device device) const
 
     UPDATE_SETTING(RecordQueueLocation, device);
 
-    if (api_->input.get_import_type() != ImportType::None)
+    if (rebuild && api_->input.get_import_type() != ImportType::None)
         Holovibes::instance().init_record_queue();
 
     return ApiCode::OK;
 }
 
-ApiCode RecordApi::set_record_buffer_size(uint value) const
+ApiCode RecordApi::set_record_buffer_size(uint value, bool rebuild) const
 {
     if (get_record_buffer_size() == value)
         return ApiCode::NO_CHANGE;
@@ -198,13 +198,13 @@ ApiCode RecordApi::set_record_buffer_size(uint value) const
     if (is_recording())
         stop_record();
 
-    if (api_->input.get_import_type() != ImportType::None)
+    if (rebuild && api_->input.get_import_type() != ImportType::None)
         Holovibes::instance().init_record_queue();
 
     return ApiCode::OK;
 }
 
-ApiCode RecordApi::set_record_buffer_count(uint value) const
+ApiCode RecordApi::set_record_buffer_count(uint value, bool rebuild) const
 {
     constexpr uint max_buffer_count = static_cast<uint>(std::numeric_limits<int>::max());
     if (value == 0 || value > max_buffer_count)
@@ -221,7 +221,7 @@ ApiCode RecordApi::set_record_buffer_count(uint value) const
 
     UPDATE_SETTING(RecordBufferCount, value);
 
-    if (api_->input.get_import_type() != ImportType::None)
+    if (rebuild && api_->input.get_import_type() != ImportType::None)
         Holovibes::instance().init_record_queue();
 
     return ApiCode::OK;

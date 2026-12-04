@@ -78,6 +78,7 @@ void ImageRenderingPanel::on_notify()
     const QSignalBlocker space_transform_signals(ui_->SpaceTransformationComboBox);
     const QSignalBlocker lambda_signals(ui_->LambdaSpinBox);
     const QSignalBlocker z_signals(ui_->ZDoubleSpinBox);
+    const QSignalBlocker z_slider_signals(ui_->ZSlider);
 
     ui_->ImageModeComboBox->setCurrentIndex(static_cast<int>(api_.compute.get_compute_mode()));
     ui_->ImageModeComboBox->setEnabled(is_data_not_moments && !(is_lsci && is_recording));
@@ -178,6 +179,7 @@ void ImageRenderingPanel::on_notify()
     ui_->ZDoubleSpinBox->setValue(api_.transform.get_z_distance() * 1000);
     ui_->ZDoubleSpinBox->setSingleStep(z_step_);
     ui_->ZSlider->setEnabled(reconstruction_controls_enabled);
+    ui_->ZSlider->setValue(static_cast<int>(ui_->ZDoubleSpinBox->value()));
     ui_->BoundaryLabel->setEnabled(reconstruction_controls_enabled);
     ui_->BoundaryDoubleSpinBox->setEnabled(reconstruction_controls_enabled);
     ui_->BoundaryDoubleSpinBox->setValue(api_.information.get_boundary() * 1000);

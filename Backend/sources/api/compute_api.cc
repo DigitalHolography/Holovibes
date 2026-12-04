@@ -15,23 +15,25 @@ ApiCode ComputeApi::stop() const
     if (!api_->global_pp.get_convo_matrix().empty())
         api_->global_pp.enable_convolution("");
 
-    if (api_->view.get_cuts_view_enabled())
-        api_->view.set_3d_cuts_view(false);
-
-    if (api_->view.get_filter2d_view_enabled())
-        api_->view.set_filter2d_view(false);
-
-    if (api_->view.get_lens_view_enabled())
-        api_->view.set_lens_view(false);
-
-    if (api_->view.get_raw_view_enabled())
-        api_->view.set_raw_view(false);
-
-    Holovibes::instance().stop_compute();
     api_->information.stop_benchmark();
+    Holovibes::instance().stop_compute();
     set_is_computation_stopped(true);
-
     Holovibes::instance().stop_frame_read();
+
+    // The pipe releases its view buffers during shutdown, even if the input has stopped sending frames.
+    if (api_->view.get_cuts_view_enabled())
+    {
+        api_->window_pp.set_enabled(false, WindowKind::YZview);
+        api_->window_pp.set_enabled(false, WindowKind::XZview);
+        UPDATE_SETTING(CutsViewEnabled, false);
+
+        const auto record_mode = api_->record.get_record_mode();
+        if (record_mode == RecordMode::CUTS_XZ || record_mode == RecordMode::CUTS_YZ)
+            UPDATE_SETTING(RecordMode, RecordMode::HOLOGRAM);
+    }
+    api_->view.set_filter2d_view_enabled(false);
+    UPDATE_SETTING(LensViewEnabled, false);
+    UPDATE_SETTING(RawViewEnabled, false);
 
     return ApiCode::OK;
 }

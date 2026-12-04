@@ -1,9 +1,7 @@
 #include "gui_info_text_edit.hh"
 
-#include <cuda_runtime.h>
 #include <map>
 #include <memory>
-#include <nvml.h>
 #include <sstream>
 #include <string>
 
@@ -183,11 +181,7 @@ void InfoTextEdit::display_information()
         to_display << "<tr><td>Saving Throughput</td><td>  "
                    << format_throughput(information_.saving->throughput, "B/s") << "</td></tr>";
 
-    size_t free, total;
-    cudaMemGetInfo(&free, &total);
-
     to_display << "<tr>" << gpu_memory() << "</tr>";
-    /* There is a memory leak on both gpu_load() and gpu_memory_controller_load(), probably linked to nvmlInit */
     to_display << "<tr>" << gpu_load() << "</tr>";
     to_display << "<tr>" << gpu_memory_controller_load() << "</tr>";
 

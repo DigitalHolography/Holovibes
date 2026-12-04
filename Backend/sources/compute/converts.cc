@@ -169,7 +169,7 @@ void Converts::insert_to_composite(float* gpu_postprocess_frame)
                 if (setting<settings::CompositeAutoWeights>())
                 {
                     const int factor = 10;
-                    float* averages = new float[3];
+                    float averages[3];
                     postcolor_normalize(gpu_postprocess_frame,
                                         fd_.height,
                                         fd_.width,
